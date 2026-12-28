@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
-const MAX_ARQUIVOS = 3, MAX_PDF = 4 * 1024 * 1024;
+const MAX_ARQUIVOS = 3, MAX_PDF = 4 * 1024 * 1024, MAX_MIDIA = 15 * 1024 * 1024, MAX_TOTAL = 18 * 1024 * 1024;
 const TODAS = [...FORM.inicio, ...FORM.final, FORM.contato];
 const nomeDe = k => TODAS.find(p => p.k === k).q;
 const INICIO = FORM.inicio.map(p => p.k === 'assunto' ? { ...p, o: FORM.assuntos.map(a => a.c) } : p);
@@ -25,6 +25,8 @@ function paginas() {
   ];
 }
 const hoje = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+/** O mês atual primeiro e os 11 anteriores depois, com o ano, para ninguém precisar rolar a lista. */
+const recentes = () => { const d = new Date(); return MESES.map((m, i) => { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); return { value: MESES[x.getMonth()], textContent: MESES[x.getMonth()] + ' de ' + x.getFullYear() }; }); };
 const comLinks = t => t.split(/(https:\/\/\S+|0800 \d{3} \d{4})/).map((x, i) => i % 2
   ? el('a', { href: x[0] === 'h' ? x : 'tel:' + x.replace(/ /g, ''), target: '_blank', rel: 'noopener', textContent: x }) : x);
 
@@ -51,12 +53,12 @@ function campo(p, n, erro) {
     if (p.ajuda) bloco.append(el('small', { textContent: p.ajuda }));
     let c;
     if (p.t === 'lista') {
-      c = el('select', { id, onchange() { guardar(this.value); } }, el('option', { value: '', textContent: 'Escolha' }), ...p.o.map(o => el('option', { textContent: o })));
+      c = el('select', { id, onchange() { guardar(this.value); } }, el('option', { value: '', textContent: 'Escolha' }), ...(p.o === MESES ? recentes() : p.o.map(o => ({ value: o, textContent: o }))).map(o => el('option', o)));
       c.value = s.r[p.q] || '';
     } else if (p.t === 'arquivo') {
       const lista = el('small', { textContent: nomes(p) });
-      c = el('input', { type: 'file', accept: 'image/*,application/pdf', multiple: true, id, onchange() { anexar(p, this, lista); } });
-      bloco.append(el('small', { textContent: 'Até ' + MAX_ARQUIVOS + ' fotos, prints ou PDFs.' }), c, lista);
+      c = el('input', { type: 'file', accept: 'image/*,application/pdf' + (p.midia ? ',audio/*,video/*,.opus,.m4a' : ''), multiple: true, id, onchange() { anexar(p, this, lista); } });
+      bloco.append(el('small', { textContent: 'Até ' + MAX_ARQUIVOS + (p.midia ? ' arquivos. Áudio ou vídeo de até 15 MB cada.' : ' fotos, prints ou PDFs.') }), c, lista);
       return bloco;
     } else {
       c = el(p.t === 'longo' ? 'textarea' : 'input', { id, oninput() { guardar(this.value); }, maxLength: p.t === 'longo' ? 2000 : 200 });
@@ -83,18 +85,24 @@ async function anexar(p, entrada, lista) {
   travar(true);
   lista.textContent = 'Preparando...';
   for (const f of escolhidos.slice(0, MAX_ARQUIVOS)) {
-    try { prontos.push(await preparar(f)); } catch (e) { falhas.push(f.name); }
+    try { const a = await preparar(f, p.midia);
+      if (prontos.concat(a).reduce((n, x) => n + x.dados.length * 0.75, 0) > MAX_TOTAL) throw new Error('grande');
+      prontos.push(a); } catch (e) { falhas.push(f.name); }
   }
   dono.arq[p.q] = prontos;
   const avisos = [nomes(p)];
-  if (falhas.length) avisos.push('Não consegui usar: ' + falhas.join(', ') + '. Envie um print ou um PDF de até 4 MB.');
+  if (falhas.length) avisos.push('Não consegui usar: ' + falhas.join(', ') + '. ' + (p.midia ? 'O áudio ou vídeo pode ter até 15 MB, e o PDF até 4 MB. Se o seu for maior, conte no relato que você tem o arquivo.' : 'Envie um print ou um PDF de até 4 MB.'));
   if (escolhidos.length > MAX_ARQUIVOS) avisos.push('Só os ' + MAX_ARQUIVOS + ' primeiros entram.');
   lista.textContent = avisos.filter(Boolean).join(' ');
   travar(false);
 }
 
 /** Fotos são reduzidas no celular antes do envio, para gastar menos internet. */
-async function preparar(f) {
+async function preparar(f, midia) {
+  if (midia && (/^(audio|video)\//.test(f.type) || /\.(opus|ogg|m4a|mp3|aac|amr|wav|mp4|mov|3gp|webm)$/i.test(f.name))) {
+    if (!f.size || f.size > MAX_MIDIA) throw new Error('grande');
+    return { nome: f.name, dados: await base64(f) };
+  }
   if (f.type === 'application/pdf') {
     if (f.size > MAX_PDF) throw new Error('grande');
     return { nome: f.name, dados: await base64(f) };
@@ -124,10 +132,11 @@ function pacote() {
 
 async function enviar() {
   if (!RECEBIMENTO_URL) return { ok: true, protocolo: 'P-TESTE' };
-  const corta = new AbortController(), relogio = setTimeout(() => corta.abort(), 90000);
+  // Com vídeo, o envio pode levar minutos em internet fraca: 1,5 minuto mais o tempo de mandar 40 KB por segundo.
+  const corpo = JSON.stringify(pacote()), corta = new AbortController(), relogio = setTimeout(() => corta.abort(), 90000 + corpo.length / 40);
   try {
     // text/plain evita a consulta prévia do navegador, que o Apps Script não responde.
-    const r = await fetch(RECEBIMENTO_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(pacote()), signal: corta.signal });
+    const r = await fetch(RECEBIMENTO_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: corpo, signal: corta.signal });
     return await r.json();
   } catch (e) {
     return { ok: false, erro: 'Não deu para confirmar o envio. Confira a internet e toque em Tentar de novo. O registro não vai duplicar.' };
@@ -138,6 +147,10 @@ async function concluir() {
   const f = $('f');
   f.querySelectorAll('button,input,textarea,select').forEach(b => { b.disabled = true; });
   $('segue').textContent = 'Enviando...';
+  if (Object.values(s.arq).flat().reduce((n, a) => n + a.dados.length, 0) > 3e6) {
+    const espera = el('p', { className: 'suave espera', textContent: 'O arquivo é grande e pode levar alguns minutos. Não feche esta página.' });
+    espera.setAttribute('role', 'status'); f.querySelector('.botoes').after(espera);
+  }
   const r = await enviar();
   if (r.ok) return pronto(r);
   desenhar();
@@ -157,7 +170,7 @@ function pronto(r) {
     el('h1', { textContent: 'Recebemos o seu registro', tabIndex: -1 }),
     ...(r.protocolo ? [el('p', { className: 'suave', textContent: 'Seu protocolo:' }), el('p', { className: 'protocolo', id: 'protocolo', textContent: r.protocolo })] : []),
     el('p', { textContent: pediu ? 'Vamos falar com você em até 2 dias úteis.' + (r.protocolo ? ' Tire um print desta tela para guardar o número.' : '') : 'Obrigado por contar para nós.' }),
-    ...(r.semArquivo ? [el('p', { textContent: 'O texto chegou, mas a imagem não foi salva. Guarde a imagem para mandar se pedirmos.' })] : []),
+    ...(r.semArquivo ? [el('p', { textContent: 'O texto chegou, mas o arquivo não foi salvo. Guarde o arquivo para mandar se pedirmos.' })] : []),
     el('div', { className: 'botoes' }, el('button', { type: 'button', id: 'outro', textContent: 'Registrar outro assunto', onclick() { s = novo(guardado); desenhar({}, true); } })));
   $('f').querySelector('h1').focus({ preventScroll: true });
   scrollTo(0, 0);

@@ -9,7 +9,7 @@ const FORM = {
     { k: 'nome', t: 'texto', q: 'Nome completo', req: true },
     { k: 'placa', t: 'texto', q: 'Placa do veículo', ajuda: 'Confira no documento do veículo: 7 letras e números. Exemplo: ABC1D23', req: true, regra: '^\\s*[A-Za-z]{3}[- ]?[0-9][A-Za-z0-9][0-9]{2}\\s*$', erro: 'Confira a placa: são 7 letras e números.' },
     { k: 'operacao', t: 'opcao', q: 'Em qual operação você roda?', o: ['XD - Cross', 'FF - Full', 'LM - Last'], req: true },
-    { k: 'tipo', t: 'opcao', q: 'O que você quer registrar?', o: ['Reclamação', 'Dúvida', 'Sugestão'], req: true },
+    { k: 'tipo', t: 'opcao', q: 'O que você quer registrar?', o: ['Tive um problema', 'Reclamação', 'Dúvida', 'Sugestão'], req: true },
     { k: 'assunto', t: 'opcao', q: 'Qual é o assunto?', req: true }
   ],
   assuntos: [
@@ -35,16 +35,16 @@ const FORM = {
       { t: 'arquivo', q: 'Evidência de frete na região', ajuda: 'Se tiver: foto da tabela de fretes ou print de uma proposta por WhatsApp.', req: false }] },
     { c: 'Rota (paradas, km, horário)', p: [
       { t: 'opcao', q: 'Qual foi o problema da rota?', o: ['Muitas paradas', 'Km maior que o previsto', 'Horário', 'Distância até o CD', 'Outro'], req: true },
-      { t: 'data', q: 'Em que dia foi a rota?', req: true }] },
+      { t: 'data', q: 'Em que dia foi a rota?', ajuda: 'Se foi em mais de um dia, escreva as outras datas no relato da próxima página.', req: true }] },
     { c: 'Apoio em outras coletas', p: [
-      { t: 'data', q: 'Em que dia foi o apoio?', req: true },
+      { t: 'data', q: 'Em que dia foi o apoio?', ajuda: 'Se foi em mais de um dia, escreva as outras datas no relato da próxima página.', req: true },
       { t: 'opcao', q: 'Quantos apoios você fez nessa semana?', o: ['1', '2', '3 ou mais'], req: true }] },
     { c: 'Descarregamento / tempo de coleta', p: [
       { t: 'texto', q: 'Em qual CD ou seller?', req: true },
       { t: 'opcao', q: 'Quanto tempo você esperou?', o: ['Até 2 horas', '2 a 4 horas', 'Mais de 4 horas'], req: true }] },
     { c: 'Monitoramento / comunicação', p: [
       { t: 'opcao', q: 'Por onde você tentou falar?', o: ['WhatsApp', 'Ligação', 'Pessoalmente'], req: true },
-      { t: 'datahora', q: 'Em que dia e horário você tentou falar?', ajuda: 'O horário pode ser aproximado.', req: true }] },
+      { t: 'datahora', q: 'Em que dia e horário você tentou falar?', ajuda: 'O horário pode ser aproximado. Se foi em mais de um dia, escreva as outras datas no relato da próxima página.', req: true }] },
     { c: 'Cadastro / documentos', p: [
       { t: 'opcao', q: 'O que está travado no cadastro?', o: ['Documento vencido', 'Documento recusado', 'Cadastro em análise há dias', 'Troca de veículo ou placa', 'Troca ou inclusão de motorista', 'Dados errados no cadastro', 'Outro'], req: true }] },
     { c: 'Cartão de pagamento', p: [
@@ -55,9 +55,10 @@ const FORM = {
       { t: 'texto', q: 'O que não funciona no aplicativo?', req: true },
       { t: 'arquivo', q: 'Print da tela do aplicativo', req: false }] },
     { c: 'Conduta de colaborador', sigilo: true, ajuda: 'Corrupção, assédio, discriminação ou fraude: use o Contato Seguro, o canal oficial da companhia, onde você pode denunciar de forma anônima. Acesse https://contatoseguro.com.br/imediatonexway ou ligue grátis para 0800 810 8136, 24 horas por dia. Este formulário não é anônimo: ele leva o seu nome e a sua placa. Se continuar por aqui, o relato vai só para a equipe de Driver Experience, e não para a operação envolvida.', p: [
-      { t: 'datahora', q: 'Em que dia e horário aconteceu?', ajuda: 'O horário pode ser aproximado.', req: true },
+      { t: 'datahora', q: 'Em que dia e horário aconteceu?', ajuda: 'O horário pode ser aproximado. Se foi em mais de um dia, escreva as outras datas no relato da próxima página.', req: true },
       { t: 'texto', q: 'Onde aconteceu?', ajuda: 'Exemplo: no CD, no seller ou por telefone.', req: true },
-      { t: 'texto', q: 'Quem estava envolvido?', ajuda: 'Se não souber o nome, descreva a função.', req: false }] },
+      { t: 'texto', q: 'Quem estava envolvido?', ajuda: 'Se não souber o nome, descreva a função.', req: false },
+      { t: 'arquivo', midia: true, q: 'Evidência do que aconteceu', ajuda: 'Se tiver: foto, print, PDF, áudio ou vídeo. Só a equipe de Driver Experience vai ver.', req: false }] },
     { c: 'Experiência ruim / falar com a Driver Experience', sigilo: true, ajuda: 'A Driver Experience cuida da sua experiência na Imediato. Conte o que não foi bem, mesmo que não se encaixe nos outros assuntos.', p: [
       { t: 'opcao', q: 'Em que momento foi essa experiência?', o: ['Entrada na Imediato', 'Coleta no seller', 'Durante a rota', 'Descarregamento no CD', 'Atendimento da equipe', 'Quero só conversar com a Driver Experience', 'Outro'], req: true }] },
     { c: 'Outro', p: [
