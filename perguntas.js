@@ -69,5 +69,5 @@ const FORM = {
     { k: 'impede', t: 'opcao', q: 'Isso impede você de rodar?', o: ['Sim', 'Não'], req: true },
     { k: 'retorno', t: 'opcao', q: 'Você quer receber um retorno?', o: ['Sim', 'Não'], req: true }
   ],
-  contato: { k: 'whats', t: 'texto', q: 'WhatsApp com DDD', ajuda: 'Só números. Exemplo: 16999998888', req: true, regra: '^\\s*\\(?[0-9]{2}\\)?[ -]*[0-9]{4,5}[ -]*[0-9]{4}\\s*$', erro: 'Confira o número, com DDD.' }
+  contato: { k: 'whats', t: 'texto', q: 'WhatsApp com DDD', ajuda: 'Só números. Exemplo: 16999998888', req: true, regra: '^\\s*\\(?[0-9]{2}\\)?[ -]*9[ -]*[0-9]{4}[ -]*[0-9]{4}\\s*$', erro: 'Confira o número: são 11 dígitos, com DDD e o 9 na frente.' }
 };
