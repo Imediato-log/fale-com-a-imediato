@@ -176,11 +176,16 @@ function pronto(r) {
   scrollTo(0, 0);
 }
 
-/** Caixa do canal oficial de denúncias, logo depois da lista de assuntos. */
+/** Página do canal oficial de denúncias. Abre pelo botão abaixo do Continuar e não apaga o que já foi preenchido. */
 function denuncia() {
   const d = FORM.denuncia, sair = { target: '_blank', rel: 'noopener' };
-  return el('section', { className: 'denuncia' }, el('h2', { textContent: d.t }), el('p', { textContent: d.m }), el('ul', {}, ...d.l.map(x => el('li', { textContent: x }))),
-    el('a', { href: d.link, textContent: 'Abrir o Contato Seguro', ...sair }), el('a', { href: 'tel:' + d.fone.replace(/ /g, ''), textContent: 'Ligar para ' + d.fone }));
+  const voltar = () => { desenhar(); $('denuncia').scrollIntoView({ block: 'center' }); $('denuncia').focus({ preventScroll: true }); };
+  $('f').replaceChildren(el('h1', { textContent: d.t, tabIndex: -1 }),
+    el('section', { className: 'denuncia' }, el('p', { textContent: d.m }), el('ul', {}, ...d.l.map(x => el('li', { textContent: x }))),
+      el('a', { href: d.link, textContent: 'Abrir o Contato Seguro', ...sair }), el('a', { href: 'tel:' + d.fone.replace(/ /g, ''), textContent: 'Ligar para ' + d.fone })),
+    el('div', { className: 'botoes' }, el('button', { type: 'button', id: 'volta', textContent: 'Voltar', onclick: voltar })));
+  scrollTo(0, 0);
+  $('f').querySelector('h1').focus({ preventScroll: true });
 }
 
 function desenhar(erros = {}, mover) {
@@ -192,7 +197,8 @@ function desenhar(erros = {}, mover) {
   botoes.append(el('button', { className: 'principal', id: 'segue', textContent: ultima ? 'Enviar' : 'Continuar' }));
   f.replaceChildren(el('h1', { textContent: pag.t, tabIndex: -1 }));
   if (pag.m) f.append(el('p', { className: 'suave' }, ...comLinks(pag.m)));
-  f.append(...pag.p.map((p, n) => campo(p, n, erros[p.q])), ...(s.passo ? [] : [denuncia()]), botoes);
+  f.append(...pag.p.map((p, n) => campo(p, n, erros[p.q])), botoes);
+  if (!s.passo) f.append(el('button', { type: 'button', id: 'denuncia', className: 'canal', textContent: FORM.denuncia.b, onclick: denuncia }));
   // O botão final muda conforme a pessoa quer ou não retorno.
   if (s.passo === 2) f.onchange = () => { if ($('segue')) $('segue').textContent = valor('retorno') === 'Sim' ? 'Continuar' : 'Enviar'; }; else f.onchange = null;
   if (!mover) return;

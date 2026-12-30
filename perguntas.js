@@ -14,9 +14,10 @@ const FORM = {
   ],
   // Denúncia de conduta não entra neste formulário (Rafael, 30/12/2026): só o canal oficial, que é anônimo.
   denuncia: {
+    b: 'Denúncia / Conduta de colaborador',
     t: 'Quer fazer uma denúncia?',
     m: 'Para assédio, discriminação, corrupção, fraude ou outra conduta errada, use o Contato Seguro. Ele é o canal oficial da companhia para denúncias.',
-    l: ['É anônimo: você não precisa dizer quem é.', 'Você acompanha a sua denúncia por lá, também sem se identificar.', 'Funciona 24 horas por dia, pela internet ou por telefone, com ligação grátis.', 'Não use este formulário para denúncias: ele leva o seu nome e a sua placa.'],
+    l: ['É anônimo: você não precisa dizer quem é.', 'Você acompanha a sua denúncia por lá, também sem se identificar.', 'Funciona 24 horas por dia, pela internet ou por telefone, com ligação grátis.'],
     link: 'https://contatoseguro.com.br/imediatonexway', fone: '0800 810 8136'
   },
   assuntos: [
