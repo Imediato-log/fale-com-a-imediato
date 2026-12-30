@@ -176,6 +176,13 @@ function pronto(r) {
   scrollTo(0, 0);
 }
 
+/** Caixa do canal oficial de denúncias, logo depois da lista de assuntos. */
+function denuncia() {
+  const d = FORM.denuncia, sair = { target: '_blank', rel: 'noopener' };
+  return el('section', { className: 'denuncia' }, el('h2', { textContent: d.t }), el('p', { textContent: d.m }), el('ul', {}, ...d.l.map(x => el('li', { textContent: x }))),
+    el('a', { href: d.link, textContent: 'Abrir o Contato Seguro', ...sair }), el('a', { href: 'tel:' + d.fone.replace(/ /g, ''), textContent: 'Ligar para ' + d.fone }));
+}
+
 function desenhar(erros = {}, mover) {
   const P = paginas(), pag = P[s.passo], f = $('f');
   const ultima = s.passo > 1 && s.passo === P.length - 1;
@@ -185,7 +192,7 @@ function desenhar(erros = {}, mover) {
   botoes.append(el('button', { className: 'principal', id: 'segue', textContent: ultima ? 'Enviar' : 'Continuar' }));
   f.replaceChildren(el('h1', { textContent: pag.t, tabIndex: -1 }));
   if (pag.m) f.append(el('p', { className: 'suave' }, ...comLinks(pag.m)));
-  f.append(...pag.p.map((p, n) => campo(p, n, erros[p.q])), botoes);
+  f.append(...pag.p.map((p, n) => campo(p, n, erros[p.q])), ...(s.passo ? [] : [denuncia()]), botoes);
   // O botão final muda conforme a pessoa quer ou não retorno.
   if (s.passo === 2) f.onchange = () => { if ($('segue')) $('segue').textContent = valor('retorno') === 'Sim' ? 'Continuar' : 'Enviar'; }; else f.onchange = null;
   if (!mover) return;

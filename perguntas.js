@@ -1,4 +1,4 @@
-// Perguntas da página. Se mudar aqui, mude também no recebimento.gs (o mesmo bloco está lá).
+// Perguntas da página. Se mudar uma pergunta aqui, mude também no recebimento.gs. Lá continua o assunto Conduta de colaborador, que a página não mostra mais: é ele que mantém as colunas da planilha de respostas.
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const QUINZENAS = ['1ª quinzena (dia 1 a 15)', '2ª quinzena (dia 16 em diante)'];
 const FORM = {
@@ -12,6 +12,13 @@ const FORM = {
     { k: 'tipo', t: 'opcao', q: 'O que você quer registrar?', o: ['Tive um problema', 'Reclamação', 'Dúvida', 'Sugestão'], req: true },
     { k: 'assunto', t: 'opcao', q: 'Qual é o assunto?', req: true }
   ],
+  // Denúncia de conduta não entra neste formulário (Rafael, 30/12/2026): só o canal oficial, que é anônimo.
+  denuncia: {
+    t: 'Quer fazer uma denúncia?',
+    m: 'Para assédio, discriminação, corrupção, fraude ou outra conduta errada, use o Contato Seguro. Ele é o canal oficial da companhia para denúncias.',
+    l: ['É anônimo: você não precisa dizer quem é.', 'Você acompanha a sua denúncia por lá, também sem se identificar.', 'Funciona 24 horas por dia, pela internet ou por telefone, com ligação grátis.', 'Não use este formulário para denúncias: ele leva o seu nome e a sua placa.'],
+    link: 'https://contatoseguro.com.br/imediatonexway', fone: '0800 810 8136'
+  },
   assuntos: [
     { c: 'Falta de rotas / distribuição', p: [
       { t: 'opcao', q: 'Como estão as suas rotas hoje?', o: ['Estou rodando, mas com frequência abaixo do esperado', 'Sem rota há 1 a 3 dias', 'Sem rota há 4 a 7 dias', 'Sem rota há mais de 7 dias', 'Estou rodando normalmente'], req: true },
@@ -54,11 +61,6 @@ const FORM = {
     { c: 'Aplicativo', p: [
       { t: 'texto', q: 'O que não funciona no aplicativo?', req: true },
       { t: 'arquivo', q: 'Print da tela do aplicativo', req: false }] },
-    { c: 'Conduta de colaborador', sigilo: true, ajuda: 'Corrupção, assédio, discriminação ou fraude: use o Contato Seguro, o canal oficial da companhia, onde você pode denunciar de forma anônima. Acesse https://contatoseguro.com.br/imediatonexway ou ligue grátis para 0800 810 8136, 24 horas por dia. Este formulário não é anônimo: ele leva o seu nome e a sua placa. Se continuar por aqui, o relato vai só para a equipe de Driver Experience, e não para a operação envolvida.', p: [
-      { t: 'datahora', q: 'Em que dia e horário aconteceu?', ajuda: 'O horário pode ser aproximado. Se foi em mais de um dia, escreva as outras datas no relato da próxima página.', req: true },
-      { t: 'texto', q: 'Onde aconteceu?', ajuda: 'Exemplo: no CD, no seller ou por telefone.', req: true },
-      { t: 'texto', q: 'Quem estava envolvido?', ajuda: 'Se não souber o nome, descreva a função.', req: false },
-      { t: 'arquivo', midia: true, q: 'Evidência do que aconteceu', ajuda: 'Se tiver: foto, print, PDF, áudio ou vídeo. Só a equipe de Driver Experience vai ver.', req: false }] },
     { c: 'Experiência ruim / falar com a Driver Experience', sigilo: true, ajuda: 'A Driver Experience cuida da sua experiência na Imediato. Conte o que não foi bem, mesmo que não se encaixe nos outros assuntos.', p: [
       { t: 'opcao', q: 'Em que momento foi essa experiência?', o: ['Entrada na Imediato', 'Coleta no seller', 'Durante a rota', 'Descarregamento no CD', 'Atendimento da equipe', 'Quero só conversar com a Driver Experience', 'Outro'], req: true }] },
     { c: 'Outro', p: [
